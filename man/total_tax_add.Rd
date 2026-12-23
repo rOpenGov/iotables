@@ -17,10 +17,11 @@ via \code{\link[=iotable_get]{iotable_get()}}.}
 
 \item{tax_names}{Character vector of row labels to sum. Defaults to
 \code{c("d21x31","d29x39")}, shorthand for D.2–D.3 and D.29–D.39. Matching
-is currently made against the \strong{lower-cased key column}.}
+against the key column is case-insensitive.}
 
 \item{total_tax_name}{Character scalar for the new row label. Default
-\code{"TOTAL_TAX"}. (See Enhancements regarding case handling.)}
+\code{"TOTAL_TAX"}. The appended row preserves the supplied casing while
+internal matching is case-insensitive.}
 }
 \value{
 A data frame like \code{data_table}, with one additional row named
