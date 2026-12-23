@@ -20,9 +20,10 @@
 #'   via [iotable_get()].
 #' @param tax_names Character vector of row labels to sum. Defaults to
 #'   `c("d21x31","d29x39")`, shorthand for D.2–D.3 and D.29–D.39. Matching
-#'   is currently made against the **lower-cased key column**.
+#'   against the key column is case-insensitive.
 #' @param total_tax_name Character scalar for the new row label. Default
-#'   `"TOTAL_TAX"`. (See Enhancements regarding case handling.)
+#'   `"TOTAL_TAX"`. The appended row preserves the supplied casing while
+#'   internal matching is case-insensitive.
 #'
 #' @return
 #' A data frame like `data_table`, with one additional row named
@@ -63,8 +64,9 @@ total_tax_add <- function(data_table,
   }
 
   key_column <- tolower(as.character(unlist(data_table[, 1])))
+  tax_names_lower <- tolower(as.character(tax_names))
 
-  if (!all(tax_names %in% key_column)) {
+  if (!all(tax_names_lower %in% key_column)) {
     stop(
       "The tax names ",
       paste(tax_names, collapse = ", "),
@@ -72,7 +74,7 @@ total_tax_add <- function(data_table,
     )
   }
 
-  tax <- data_table[which(key_column %in% tax_names), ]
+  tax <- data_table[which(key_column %in% tax_names_lower), ]
 
   tax <- summarise(tax, across(where(is.numeric), sum)) %>%
     cbind(data_table[1, 1], .) %>%
@@ -89,12 +91,12 @@ total_tax_add <- function(data_table,
 
   if (any(c("final_consumption_households", "p3_s14") %in% tolower(names(siot_ext)))) {
     household_col <- which(tolower(names(siot_ext)) %in% c("final_consumption_households", "p3_s14"))
-    new_row <- which(tolower(as.character(siot_ext[, 1])) %in% total_tax_name)
+    new_row <- which(tolower(as.character(unlist(siot_ext[, 1]))) %in% tolower(as.character(total_tax_name)))
 
-    siot_ext[new_row, household_col] <- ifelse(test = is.na(siot_ext[new_row, household_col]),
-      yes  = 0,
-      no   = siot_ext[new_row, household_col]
-    )
+    for (col_idx in household_col) {
+      vals <- siot_ext[[col_idx]][new_row]
+      siot_ext[[col_idx]][new_row] <- ifelse(is.na(vals), 0, vals)
+    }
   } # end of households case
 
   siot_ext
