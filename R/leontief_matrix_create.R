@@ -52,15 +52,19 @@ leontief_matrix_create <- function(technology_coefficients_matrix) {
     unlist(technology_coefficients_matrix[, 1])
   )
 
-  total_row <- which(c("total", "cpa_total") %in% tolower(key_column))
-  total_col <- which(c("total", "cpa_total") %in% tolower(names(technology_coefficients_matrix)))
+  # Positions of the total rows and columns in the matrix itself (not in the
+  # vector of possible labels). The key column is never treated as a total.
+  total_labels <- c("total", "cpa_total")
+  total_row <- which(tolower(key_column) %in% total_labels)
+  total_col <- which(tolower(names(technology_coefficients_matrix)) %in% total_labels)
+  total_col <- setdiff(total_col, 1L)
 
   if (length(total_row) > 0) {
-    technology_coefficients_matrix <- technology_coefficients_matrix[-total_row, ]
+    technology_coefficients_matrix <- technology_coefficients_matrix[-total_row, , drop = FALSE]
   }
 
   if (length(total_col) > 0) {
-    technology_coefficients_matrix <- technology_coefficients_matrix[, -total_col]
+    technology_coefficients_matrix <- technology_coefficients_matrix[, -total_col, drop = FALSE]
   }
 
   Tm <- as.matrix(technology_coefficients_matrix[, 2:ncol(technology_coefficients_matrix)])

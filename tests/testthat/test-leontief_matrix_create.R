@@ -68,3 +68,37 @@ test_that("Netherlands 2000 Leontief matrix is correctly formed", {
   # Services → Services should be ~0.755
   expect_equal(as.numeric(nl_L[6, "services_group"]), 0.755, tolerance = 1e-3)
 })
+
+test_that("total rows and columns are removed by position, not by label index", {
+  # A coefficient matrix that still carries a total row, as returned by
+  # coefficient_matrix_create(return_part = "products").
+  cm <- coefficient_matrix_create(
+    data_table = iotable_get(source = "germany_1995"),
+    total = "output",
+    return_part = "products"
+  )
+  expect_true("total" %in% cm[[1]])
+
+  L_de <- leontief_matrix_create(cm)
+  expect_equal(
+    L_de[[1]],
+    c(
+      "agriculture_group", "industry_group", "construction",
+      "trade_group", "business_services_group", "other_services_group"
+    )
+  )
+
+  # Eurostat-style upper-case codes with both a total row and a total column
+  toy <- data.frame(
+    prod_na = c("CPA_A", "CPA_B", "CPA_C", "CPA_TOTAL"),
+    CPA_A = c(0.2, 0.1, 0.0, 0.3),
+    CPA_B = c(0.1, 0.3, 0.1, 0.5),
+    CPA_C = c(0.0, 0.2, 0.1, 0.3),
+    CPA_TOTAL = c(0.3, 0.6, 0.2, 1.1)
+  )
+  L_toy <- leontief_matrix_create(toy)
+  expect_equal(L_toy[[1]], c("CPA_A", "CPA_B", "CPA_C"))
+  expect_equal(names(L_toy), c("prod_na", "CPA_A", "CPA_B", "CPA_C"))
+  A <- as.matrix(toy[1:3, 2:4])
+  expect_equal(unname(as.matrix(L_toy[, -1])), unname(diag(3) - A))
+})
