@@ -28,9 +28,10 @@
 #'
 #' @details
 #' The function delegates the numerical solve to [equation_solve()] and
-#' then formats the result for tidy joining with other IO tables. Ensure
-#' that the dimension ordering and names of `input_vector` and `Im`
-#' correspond; otherwise results will be misaligned.
+#' then formats the result for tidy joining with other IO tables. The
+#' columns of `input_vector` are matched to the columns of `Im` by name, so
+#' both must contain the same products or industries; their order may
+#' differ. The result follows the column order of `Im`.
 #'
 #' @seealso [equation_solve()], [input_indicator_create()],
 #'   [leontief_inverse_create()]

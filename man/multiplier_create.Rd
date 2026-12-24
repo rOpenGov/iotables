@@ -47,9 +47,10 @@ inverse \eqn{(I - A)^{-1}}). This contrasts with \emph{direct effects},
 which reflect only the immediate (first-round) impact.
 
 The function delegates the numerical solve to \code{\link[=equation_solve]{equation_solve()}} and
-then formats the result for tidy joining with other IO tables. Ensure
-that the dimension ordering and names of \code{input_vector} and \code{Im}
-correspond; otherwise results will be misaligned.
+then formats the result for tidy joining with other IO tables. The
+columns of \code{input_vector} are matched to the columns of \code{Im} by name, so
+both must contain the same products or industries; their order may
+differ. The result follows the column order of \code{Im}.
 }
 \examples{
 # Minimal workflow -----------------------------------------------

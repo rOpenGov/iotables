@@ -68,39 +68,27 @@ equation_solve <- function(LHS = NULL, Im = NULL) {
     }
   }
 
-  ### Joining matrices to find out if all data is present ---------------------
+  ### Conform the LHS to the Leontief inverse by column names ----------------
+  # The numeric columns of LHS must be multiplied with the rows of Im that
+  # belong to the same product or industry, so both are put in the column
+  # order of Im. The rows of Im are put in the same order as its columns when
+  # its key column carries the column names.
 
-  names_lhs <- names(LHS)
-  names_Im <- names(Im)
+  lhs_cols <- names(LHS)[-1]
+  im_cols <- names(Im)[-1]
 
-  names_lhs
-  names_Im
-
-  joined <- tryCatch(
-    full_join(LHS, Im, by = names(LHS)),
-    error = function(e) {
-      message("The technology columns are not matching.")
-      return(NULL)
-    }
-  )
-
-  if (is.null(joined)) {
-    stop("Error: no result is returned.") # early termination if not
+  if (!setequal(lhs_cols, im_cols)) {
+    message("The technology columns are not matching.")
+    stop("Error: no result is returned.")
   }
 
-  ### Joining matrices to find out if all data is present -----------------
+  im_keys <- as.character(unlist(Im[, 1]))
+  if (all(im_cols %in% im_keys)) {
+    Im <- Im[match(im_cols, im_keys), , drop = FALSE]
+  }
 
-  lhs <- joined[1, ]
-  lhs <- as.numeric(lhs[1, 2:ncol(lhs)]) # numeric left-hand side in conforming order
-
-  # lhs <- LHS[ ,which ( vapply(LHS,is.numeric,  logical(1)))]
-  # lhs <- lhs %>% select ( any_of(names(Im))) %>% as.matrix()
-
-  im <- joined[2:nrow(joined), ]
-  im <- as.matrix(im[, 2:ncol(im)]) # numeric Leontief inverse in conforming order
-
-  # im <- Im[, which ( vapply(LHS,is.numeric,  logical(1)))]
-
+  lhs <- as.matrix(LHS[, im_cols, drop = FALSE]) # numeric LHS in conforming order
+  im <- as.matrix(Im[, im_cols, drop = FALSE]) # numeric Leontief inverse in conforming order
 
   ### Try to solve the matrix equation  ---------------------
 
