@@ -17,7 +17,8 @@ input_indicator_create(
 tax table retrieved by \code{\link[=iotable_get]{iotable_get()}}.}
 
 \item{input_row}{Character vector of input row names to extract (e.g.,
-\code{"gva"}, \code{"compensation_employees"}). Matching is case-insensitive.}
+\code{"gva"}, \code{"compensation_employees"}). Matching is case-insensitive.
+Indicators are returned in the order of \code{input_row}.}
 
 \item{digits}{Integer number of decimal places for rounding. Default
 \code{NULL} (no rounding).}

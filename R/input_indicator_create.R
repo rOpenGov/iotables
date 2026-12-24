@@ -19,6 +19,7 @@
 #'   tax table retrieved by [iotable_get()].
 #' @param input_row Character vector of input row names to extract (e.g.,
 #'   `"gva"`, `"compensation_employees"`). Matching is case-insensitive.
+#'   Indicators are returned in the order of `input_row`.
 #' @param digits Integer number of decimal places for rounding. Default
 #'   `NULL` (no rounding).
 #' @param households Logical; include a households column if available.
@@ -79,12 +80,15 @@ input_indicator_create <- function(data_table,
 
   key_column <- tolower(as.character(unlist(cm[, 1])))
 
-  inputs_present <- which(key_column %in% tolower(input_row))
+  # Keep the order of input_row, so that indicator_names line up with the
+  # requested rows rather than with the row order of the table.
+  row_positions <- match(tolower(input_row), key_column)
+  inputs_present <- row_positions[!is.na(row_positions)]
 
   if (length(inputs_present) == 0) {
     stop("The inputs were not found")
   } else if (length(inputs_present) < length(input_row)) {
-    not_found <- chars_collapse(input_row[!input_row %in% key_column[inputs_present]])
+    not_found <- chars_collapse(input_row[is.na(row_positions)])
     input_msg <- chars_collapse(input_row)
     warning(glue::glue("In input_indicator_create(data_table, input_row = {input_msg}) the rows {not_found} were not found in the data_table."))
   }
