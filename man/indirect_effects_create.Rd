@@ -26,6 +26,14 @@ A \code{data.frame} containing the indirect effects and the first
 Compute an indirect-effects vector from an input requirement indicator and
 a Leontief inverse.
 }
+\details{
+With \eqn{w} the input indicator (input per unit of output) and
+\eqn{(I - A)^{-1}} the Leontief inverse, the total (direct and indirect)
+requirement per unit of final demand is \eqn{w(I - A)^{-1}}. The indirect
+effect is the part of it that arises in the supplying industries,
+\eqn{w(I - A)^{-1} - w}. The Type I multiplier returned by
+\code{\link[=input_multipliers_create]{input_multipliers_create()}} is \eqn{(w + \textrm{indirect}) / w}.
+}
 \examples{
 data(netherlands_2000)
 

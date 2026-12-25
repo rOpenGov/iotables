@@ -91,3 +91,46 @@ test_that("input_indicator_create() returns expected data
     tolerance = .004
   )
 })
+
+test_that("custom indicator_names follow the order of input_row", {
+  germany_io <- iotable_get(source = "germany_1995")
+  output <- as.numeric(germany_io[germany_io$iotables_row == "output", 2:7])
+  gva <- as.numeric(germany_io[germany_io$iotables_row == "gva", 2:7]) / output
+  income <- as.numeric(
+    germany_io[germany_io$iotables_row == "compensation_employees", 2:7]
+  ) / output
+
+  # compensation_employees comes before gva in the table, but gva is
+  # requested first
+  res <- input_indicator_create(
+    data_table = germany_io,
+    input_row = c("gva", "compensation_employees"),
+    indicator_names = c("GVA indicator", "Income indicator")
+  )
+
+  expect_identical(res[[1]], c("GVA indicator", "Income indicator"))
+  expect_equal(as.numeric(res[1, -1]), gva)
+  expect_equal(as.numeric(res[2, -1]), income)
+
+  # Default names also follow input_row
+  res_default <- input_indicator_create(
+    data_table = germany_io,
+    input_row = c("gva", "compensation_employees")
+  )
+  expect_identical(
+    res_default[[1]],
+    c("gva_indicator", "compensation_employees_indicator")
+  )
+  expect_equal(as.numeric(res_default[1, -1]), gva)
+})
+
+test_that("only the missing rows are named in the warning, ignoring case", {
+  expect_warning(
+    res <- input_indicator_create(
+      data_table = iotable_get(),
+      input_row = c("GVA", "definitely_not_here")
+    ),
+    regexp = "the rows definitely_not_here were not found"
+  )
+  expect_equal(res[[1]], "gva_indicator")
+})

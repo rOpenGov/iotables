@@ -90,14 +90,17 @@ supplementary_add <- function(data_table,
     }
   }
 
-  if (!is_key_column_present(supplementary_data)) {
-    key_column <- key_column_create(
-      names(data_table)[1],
-      ifelse(is.null(supplementary_names),
-        yes = paste0("supplementary_row_", 1:nrow(supplementary_data)),
-        no = supplementary_names
-      )
-    )
+  supplementary_data <- as.data.frame(supplementary_data)
+
+  # is_key_column_present() stops when there is no key column, so test the
+  # first column directly to reach the branch that creates the keys.
+  if (is.numeric(supplementary_data[[1]])) {
+    new_keys <- if (is.null(supplementary_names)) {
+      paste0("supplementary_row_", seq_len(nrow(supplementary_data)))
+    } else {
+      supplementary_names
+    }
+    key_column <- key_column_create(names(data_table)[1], new_keys)
 
     supplementary_data <- bind_cols(
       key_column, supplementary_data

@@ -40,3 +40,21 @@ test_that("equation_solve drops allowed missing codes from LHS", {
   # With Im = identity on A/B, result should be [2, 3]
   expect_equal(as.numeric(sol), c(2, 3))
 })
+
+test_that("equation_solve aligns LHS columns with Im by name", {
+  Im <- data.frame(
+    key = c("A", "B", "C"),
+    A = c(1.2, 0.1, 0.0),
+    B = c(0.3, 1.5, 0.2),
+    C = c(0.0, 0.4, 1.1)
+  )
+  LHS <- data.frame(key = "lhs", A = 1, B = 2, C = 3)
+  LHS_reordered <- LHS[, c("key", "C", "A", "B")]
+
+  expected <- c(1, 2, 3) %*% as.matrix(Im[, -1])
+
+  expect_equal(unname(equation_solve(LHS, Im)), unname(expected))
+  sol <- equation_solve(LHS_reordered, Im)
+  expect_equal(unname(sol), unname(expected))
+  expect_equal(colnames(sol), c("A", "B", "C"))
+})

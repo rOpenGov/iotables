@@ -104,3 +104,19 @@ later <- function() {
     )
   })
 }
+
+test_that("multiplier_create() does not depend on the column order of the indicator", {
+  germany_io <- iotable_get(source = "germany_1995")
+  I_de <- leontief_inverse_create(input_coefficient_matrix_create(germany_io))
+  emp <- input_indicator_create(germany_io, "employment_domestic_total")
+  emp_reordered <- emp[, c(1, 7:2)]
+
+  expected <- as.numeric(as.numeric(emp[, -1]) %*% as.matrix(I_de[, -1]))
+
+  m <- multiplier_create(emp, I_de)
+  m_reordered <- multiplier_create(emp_reordered, I_de)
+
+  expect_equal(as.numeric(m[1, -1]), expected)
+  expect_equal(names(m_reordered), names(m))
+  expect_equal(as.numeric(m_reordered[1, -1]), expected)
+})

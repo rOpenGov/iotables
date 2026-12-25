@@ -59,9 +59,15 @@ input_multipliers_create <- function(input_requirements,
   # Remove key column------
   key_column <- subset(input_requirements, select = 1)
   input_requirements_matrix <- input_requirements[, -1]
+  # Rows of the inverse in the order of its columns, when the key column
+  # carries the column names
+  im_keys <- as.character(unlist(Im[, 1]))
+  if (all(names(Im)[-1] %in% im_keys)) {
+    Im <- Im[match(names(Im)[-1], im_keys), , drop = FALSE]
+  }
   inverse <- Im[, -1]
 
-  if (!all(names(input_requirements_matrix) %in% names(inverse))) {
+  if (!setequal(names(input_requirements_matrix), names(inverse))) {
     mismatch_1 <- names(input_requirements_matrix)[which(!names(input_requirements_matrix) %in% names(inverse))]
     mismatch_2 <- names(inverse)[which(!names(inverse) %in% names(input_requirements_matrix))]
     stop(
@@ -69,6 +75,10 @@ input_multipliers_create <- function(input_requirements,
       " is not present in both input_requirements and Im."
     )
   }
+
+  # Put the requirements in the column order of the inverse, so that each
+  # coefficient is multiplied with the row of the same product or industry.
+  input_requirements_matrix <- input_requirements_matrix[, names(inverse), drop = FALSE]
 
   inverse <- as.matrix(inverse)
   input_requirements_matrix <- as.matrix(input_requirements_matrix)
